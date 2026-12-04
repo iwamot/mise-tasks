@@ -61,7 +61,7 @@ mise run licenses python "3-Clause BSD License"
 mise run licenses node "(Apache-2.0 WITH LLVM-exception)"
 ```
 
-For a Python package whose metadata needs a separate check, exclude it from the shared check and check it explicitly:
+For a Python package whose metadata needs a separate check, exclude it from the shared check and check it explicitly. Repeat `--ignore-package` to exclude more than one:
 
 ```bash
 mise run licenses python --ignore-package tiktoken

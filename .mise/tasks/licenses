@@ -2,7 +2,7 @@
 #MISE description="Check dependency licenses against the shared allowlist"
 #USAGE arg "<ecosystem>" help="Dependency ecosystem" { choices "go" "python" "node" }
 #USAGE arg "[licenses]" var=#true help="Additional exact license names allowed by this repository"
-#USAGE flag "--ignore-package <package>" help="Python package checked separately by the caller"
+#USAGE flag "--ignore-package <package>" var=#true help="Python package checked separately by the caller"
 set -euo pipefail
 
 cd "$MISE_PROJECT_ROOT"
@@ -56,9 +56,11 @@ python)
     "MPL-2.0 AND MIT"
     "${extra_licenses[@]}"
   )
+  ignored_packages=()
+  eval "ignored_packages=(${usage_ignore_package:-})"
   ignore_args=()
-  if [[ -n "${usage_ignore_package:-}" ]]; then
-    ignore_args=(--ignore-packages "$usage_ignore_package")
+  if [[ ${#ignored_packages[@]} -gt 0 ]]; then
+    ignore_args=(--ignore-packages "${ignored_packages[@]}")
   fi
   uv run pip-licenses "${ignore_args[@]}" --allow-only="$(IFS=';' && echo "${allowed_licenses[*]}")"
   ;;
