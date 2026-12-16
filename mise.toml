@@ -11,7 +11,7 @@ locked = true
 # Declare self-validation tools here as well as in the distributed task headers.
 # mise 2026.10.19 otherwise prunes task-only lock entries in a mise-tasks checkout.
 [tools]
-"aqua:aubepkg/aube" = "2.11.3"
+"aqua:aubepkg/aube" = "2.12.0"
 node = "26.15.0"
 "aqua:hadolint/hadolint" = "2.16.1"
 "aqua:koalaman/shellcheck" = "0.12.0"
