@@ -3,6 +3,11 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+# A commit hook run in a worktree is given variables that point Git at that
+# worktree, which would come before the repository made below.
+mapfile -t git_variables < <(git rev-parse --local-env-vars)
+unset "${git_variables[@]}"
+
 task="$PWD/.mise/tasks/shell-lint"
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
