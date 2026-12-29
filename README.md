@@ -38,7 +38,7 @@ The lint tasks declare their own `tools.*`, so their binaries are installed on d
 
 Each repository can pick whichever tasks fit its setup (e.g. `gha-lint` only when there's no Dockerfile).
 
-`gha-lint` looks up each remote action and reusable workflow a workflow calls, at its pinned ref, and fails on an input or secret that does not match what it declares. Permissions a reusable workflow needs are not part of this check. The lookups use `GITHUB_TOKEN` from CI or the local `gh` login.
+`gha-lint` looks up each remote action and reusable workflow a workflow calls, at its pinned ref, and fails on an input or secret that does not match what it declares. Permissions a reusable workflow needs are not part of this check. The lookups use `GITHUB_TOKEN` from CI or the local `gh` login. A lookup that gets no answer fails the task, and so does a file zizmor cannot read, because neither was checked.
 
 When `.github/workflows/actions.lock` exists, `gha-lint` verifies its direct and transitive action pins against GitHub. It uses `GITHUB_TOKEN` from CI or the local `gh` login. An outdated or invalid lockfile fails the task; regenerate it with `gh-actions-lock` when changing action references.
 
