@@ -33,7 +33,24 @@ eval "extra_licenses=(${usage_licenses:-})"
 case "${usage_ecosystem:?}" in
 go)
   allowed_licenses+=("${extra_licenses[@]}")
-  go-licenses check ./... --allowed_licenses="$(IFS=',' && echo "${allowed_licenses[*]}")"
+  allowed="$(IFS=',' && echo "${allowed_licenses[*]}")"
+  # A package can need other modules on another system, and go-licenses reads
+  # only the files built for GOOS, so each system is checked. Every one is
+  # reported before the task fails.
+  failed=""
+  reported=""
+  for system in linux darwin windows; do
+    if output=$(GOOS="$system" go-licenses check ./... --allowed_licenses="$allowed" 2>&1); then
+      [[ -z "$output" ]] || echo "$output" >&2
+    elif [[ -n "$failed" && "$output" == "$reported" ]]; then
+      echo "GOOS=$system failed the same way as GOOS=$failed" >&2
+    else
+      printf 'GOOS=%s failed:\n%s\n' "$system" "$output" >&2
+      failed="$system"
+      reported="$output"
+    fi
+  done
+  [[ -z "$failed" ]] || exit 1
   ;;
 python)
   allowed_licenses+=(

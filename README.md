@@ -52,6 +52,8 @@ mise run licenses python
 mise run licenses node
 ```
 
+For Go, the dependencies of Linux, macOS and Windows builds are each checked, whichever system the task runs on. A failure names the system as its `GOOS`.
+
 The caller provides `go-licenses` and Go for `go`, `uv` and the project's `pip-licenses` dependency for `python`, or `aube` and Node.js for `node`. The task uses the caller's versions and installed environment.
 
 Add repository-specific license names as positional arguments. Names and SPDX expressions must match exactly:

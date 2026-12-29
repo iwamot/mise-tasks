@@ -12,6 +12,7 @@ locked = true
 # mise 2026.10.19 otherwise prunes task-only lock entries in a mise-tasks checkout.
 [tools]
 "aqua:aubepkg/aube" = "2.14.0"
+go = "1.27.5"
 node = "26.15.1"
 "aqua:hadolint/hadolint" = "2.18.0"
 "aqua:koalaman/shellcheck" = "0.12.0"
@@ -20,6 +21,7 @@ node = "26.15.1"
 "aqua:suzuki-shunsuke/pinact" = "5.0.2"
 "aqua:zizmorcore/zizmor" = "1.33.1"
 "gh" = "2.108.0"
+"go:github.com/google/go-licenses/v2" = "v2.0.1"
 "github:github/gh-actions-lock" = { version = "v0.5.1", bin = "gh-actions-lock" }
 "github:iwamot/gitignore-prune" = "v1.0.8"
 "github:jdx/arbitre" = "v3.2.0"
