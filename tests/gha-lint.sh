@@ -65,6 +65,31 @@ run_task_expecting_failure() {
 write_workflow 5.2.3 82a612c5ab8bcda7cc5db6b7e81a8e7584c3dc6e
 run_task
 
+# The task works without a token. The workflow calls no action, so that no
+# lookup spends the few requests allowed without one.
+cat >"$repo/.github/workflows/check.yml" <<'WORKFLOW'
+name: Check
+on: [pull_request]
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+permissions: {}
+jobs:
+  check:
+    name: Check
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - run: echo ok
+WORKFLOW
+(
+  unset GITHUB_TOKEN GH_TOKEN
+  export GH_CONFIG_DIR="$tmp/no-login"
+  run_task
+)
+write_workflow 5.2.3 82a612c5ab8bcda7cc5db6b7e81a8e7584c3dc6e
+
 # An input the pinned action does not declare fails the task.
 cat >>"$repo/.github/workflows/check.yml" <<'WORKFLOW'
         with:
