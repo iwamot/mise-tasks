@@ -78,9 +78,15 @@ node)
       let raw = "";
       process.stdin.on("data", (chunk) => (raw += chunk));
       process.stdin.on("end", () => {
+        // aube lists what the lockfile holds, installed or not.
+        const packages = JSON.parse(raw);
+        if (packages.length > 0 && !packages.some((pkg) => existsSync(pkg.path))) {
+          console.error("No dependency is installed, so no license can be read; run aube install first.");
+          process.exit(1);
+        }
         // Optional dependencies for other platforms may not be installed,
         // so aube has no package.json to read their license from.
-        const rejected = JSON.parse(raw).filter(
+        const rejected = packages.filter(
           (pkg) => !allowed.has(pkg.license) && existsSync(pkg.path),
         );
         for (const pkg of rejected) {
