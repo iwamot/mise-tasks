@@ -96,3 +96,81 @@ if run_task "GPL-3.0-only" "(MIT OR GPL-3.0-only)"; then
   echo 'licenses accepted a failed dependency listing' >&2
   exit 1
 fi
+
+# A Go dependency counts on every system, not only on the one the task runs on.
+go_repo="$tmp/go"
+mkdir -p "$go_repo/app" "$go_repo/unlicensed"
+printf '[task_config]\nincludes = ["%s/.mise/tasks"]\n' "$PWD" >"$go_repo/app/mise.toml"
+printf '\n[env]\n_.path = ["%s", "%s"]\n' "$(dirname "$(mise which go)")" "$(dirname "$(mise which go-licenses)")" >>"$go_repo/app/mise.toml"
+printf 'module example.com/unlicensed\n\ngo 1.27\n' >"$go_repo/unlicensed/go.mod"
+printf 'package unlicensed\n\nfunc F() {}\n' >"$go_repo/unlicensed/unlicensed.go"
+# Short enough to write out here, and not on the shared allowlist.
+cat >"$go_repo/unlicensed/LICENSE" <<'LICENSE'
+This is free and unencumbered software released into the public domain.
+
+Anyone is free to copy, modify, publish, use, compile, sell, or
+distribute this software, either in source code form or as a compiled
+binary, for any purpose, commercial or non-commercial, and by any
+means.
+
+In jurisdictions that recognize copyright laws, the author or authors
+of this software dedicate any and all copyright interest in the
+software to the public domain. We make this dedication for the benefit
+of the public at large and to the detriment of our heirs and
+successors. We intend this dedication to be an overt act of
+relinquishment in perpetuity of all present and future rights to this
+software under copyright law.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+IN NO EVENT SHALL THE AUTHORS BE LIABLE FOR ANY CLAIM, DAMAGES OR
+OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,
+ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
+OTHER DEALINGS IN THE SOFTWARE.
+
+For more information, please refer to <https://unlicense.org>
+LICENSE
+cp LICENSE "$go_repo/app/LICENSE"
+cat >"$go_repo/app/go.mod" <<'GOMOD'
+module example.com/app
+
+go 1.27
+
+require example.com/unlicensed v0.0.0
+
+replace example.com/unlicensed => ../unlicensed
+GOMOD
+printf 'package main\n\nfunc main() {}\n' >"$go_repo/app/main.go"
+
+run_go_task() {
+  mise -C "$go_repo/app" run licenses go "$@" >"$tmp/output" 2>&1
+}
+
+run_go_task
+
+# Imported for one system alone, whichever it is, it fails the task, and only
+# that system is named.
+for system in linux darwin windows; do
+  import="$go_repo/app/import_$system.go"
+  printf 'package main\n\nimport "example.com/unlicensed"\n\nfunc init() { unlicensed.F() }\n' >"$import"
+  if run_go_task; then
+    echo "licenses accepted an unapproved dependency of the $system build" >&2
+    exit 1
+  fi
+  [[ "$(grep -o 'GOOS=[a-z]*' "$tmp/output")" == "GOOS=$system" ]]
+  grep -Fq "'Unlicense' found for library 'example.com/unlicensed'" "$tmp/output"
+  run_go_task Unlicense
+  rm "$import"
+done
+
+# Imported for all of them, it is described once and every system is named.
+printf 'package main\n\nimport "example.com/unlicensed"\n\nfunc main() { unlicensed.F() }\n' >"$go_repo/app/main.go"
+if run_go_task; then
+  echo 'licenses accepted an unapproved dependency' >&2
+  exit 1
+fi
+[[ "$(grep -Fc "'Unlicense' found for library 'example.com/unlicensed'" "$tmp/output")" == 1 ]]
+for system in linux darwin windows; do
+  grep -Fq "GOOS=$system failed" "$tmp/output"
+done
