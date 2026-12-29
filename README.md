@@ -69,7 +69,7 @@ mise run licenses python --ignore-package tiktoken
 uv run pip-licenses --packages tiktoken --partial-match --allow-only="MIT License"
 ```
 
-For Node.js, dependencies absent from disk (such as optional packages for other platforms) are left out. An installed package with an unapproved license fails the task and prints its name, version, and license. A failed license listing also fails the task.
+For Node.js, dependencies absent from disk (such as optional packages for other platforms) are left out. An installed package with an unapproved license fails the task and prints its name, version, and license. A failed license listing also fails the task, and so does a project with none of its dependencies installed.
 
 ## Validation
 

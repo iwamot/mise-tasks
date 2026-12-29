@@ -81,6 +81,15 @@ fi
 
 run_task "GPL-3.0-only" "(MIT OR GPL-3.0-only)"
 
+# With nothing installed there is no license to read, so nothing was checked.
+mv "$repo/node_modules" "$tmp/node_modules"
+if run_task "GPL-3.0-only" "(MIT OR GPL-3.0-only)"; then
+  echo 'licenses accepted a project with no dependency installed' >&2
+  exit 1
+fi
+grep -Fq 'No dependency is installed' "$tmp/output"
+mv "$tmp/node_modules" "$repo/node_modules"
+
 # A listing error must fail rather than become an empty successful inspection.
 printf '{broken' >"$repo/package.json"
 if run_task "GPL-3.0-only" "(MIT OR GPL-3.0-only)"; then
