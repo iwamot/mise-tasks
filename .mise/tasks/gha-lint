@@ -13,10 +13,14 @@ export GITHUB_TOKEN
 
 pinact run --verify
 # "." so composite actions (<name>/action.yml) are audited alongside workflows.
-zizmor --fix --pedantic .
+# Without --strict-collection, a file zizmor cannot read is left out with a
+# warning, and the task passes without its audits.
+zizmor --fix --pedantic --strict-collection .
 # --online checks calls to remote actions and reusable workflows against what
 # they declare at the pinned ref, so a bump that changes those is caught here.
-arbitre --fix --online
+# "strict" fails when a lookup did not get its answer, which otherwise is a
+# warning and leaves the call unchecked.
+arbitre --fix --online=strict
 ghalint run
 ghalint run-action
 

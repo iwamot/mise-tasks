@@ -89,6 +89,30 @@ jobs:
 WORKFLOW
 run_task_expecting_failure "a missing reusable workflow secret" 'missing-workflow-secret'
 
+# A workflow zizmor cannot read fails the task rather than going unaudited next
+# to one it can. zizmor does not know this trigger, which GitHub documents.
+write_workflow 5.2.3 82a612c5ab8bcda7cc5db6b7e81a8e7584c3dc6e
+cat >"$repo/.github/workflows/image.yml" <<'WORKFLOW'
+name: Image
+on:
+  image_version:
+    names: ["image"]
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+permissions: {}
+jobs:
+  check:
+    name: Check
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - run: echo ok
+WORKFLOW
+run_task_expecting_failure "a workflow zizmor cannot read" 'does not match expected validation schema'
+rm "$repo/.github/workflows/image.yml"
+
 # An onboarded workflow with matching pins passes online verification.
 write_workflow 5.2.3 82a612c5ab8bcda7cc5db6b7e81a8e7584c3dc6e
 (
