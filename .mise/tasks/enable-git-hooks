@@ -2,6 +2,13 @@
 #MISE description="Enable pre-commit (./validate.sh) and commit-msg (DCO + Conventional Commits) hooks (requires Git 2.54+)"
 set -e
 
+# Older Git takes the settings below as any other config and runs no hook, so
+# ask it to list one before writing anything.
+if ! git -c hook.probe.event=pre-commit -c hook.probe.command=true hook list pre-commit >/dev/null 2>&1; then
+  echo "enable-git-hooks requires Git 2.54 or later; this is $(git --version)" >&2
+  exit 1
+fi
+
 git config hook.validate.event pre-commit
 git config hook.validate.command ./validate.sh
 
