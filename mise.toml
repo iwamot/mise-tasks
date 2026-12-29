@@ -21,5 +21,5 @@ node = "26.15.1"
 "aqua:zizmorcore/zizmor" = "1.33.1"
 "gh" = "2.108.0"
 "github:github/gh-actions-lock" = { version = "v0.5.1", bin = "gh-actions-lock" }
-"github:iwamot/gitignore-prune" = "v1.0.7"
+"github:iwamot/gitignore-prune" = "v1.0.8"
 "github:jdx/arbitre" = "v3.2.0"
