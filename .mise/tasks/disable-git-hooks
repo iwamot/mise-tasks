@@ -4,8 +4,10 @@ set -e
 
 # `git config --remove-section` fails on a missing section, so remove only the
 # sections that are present. This keeps the task safe to run in any state.
+# Only this repository's own config counts: a hook set for every repository is
+# not one that enable-git-hooks wrote.
 for section in hook.validate hook.dco hook.conventional; do
-  if git config --get-regexp "^${section}\." >/dev/null; then
-    git config --remove-section "$section"
+  if git config --local --get-regexp "^${section}\." >/dev/null; then
+    git config --local --remove-section "$section"
   fi
 done
