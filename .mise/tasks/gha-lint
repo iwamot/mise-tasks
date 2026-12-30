@@ -14,6 +14,7 @@ cd "$MISE_PROJECT_ROOT"
 export GITHUB_TOKEN
 # zizmor refuses an empty token but runs without one.
 [ -n "$GITHUB_TOKEN" ] || unset GITHUB_TOKEN
+[ -n "${GH_TOKEN:-}" ] || unset GH_TOKEN
 
 pinact run --verify
 # "." so composite actions (<name>/action.yml) are audited alongside workflows.
