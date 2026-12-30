@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+#MISE description="Check that every pure function is tested by a table"
+#USAGE arg "<ecosystem>" help="Language of the functions" { choices "go" "python" }
+set -euo pipefail
+
+checks="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../checks" && pwd)"
+cd "$MISE_PROJECT_ROOT"
+
+case "${usage_ecosystem:?}" in
+go)
+  go run "$checks/tables-go/main.go" "$checks/tables-go/tables_logic.go"
+  ;;
+python)
+  uv run --no-project python "$checks/tables-python/main.py"
+  ;;
+esac
