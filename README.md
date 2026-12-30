@@ -6,7 +6,7 @@ iwamot's shared mise tasks.
 
 | Task | Purpose |
 |------|---------|
-| `gha-lint` | Run a GitHub Actions lint suite ([arbitre](https://github.com/jdx/arbitre), ghalint, pinact, zizmor) over workflows and composite actions (`action.yml` anywhere in the repo). Fixers run before checkers. Check calls to remote actions and reusable workflows against what they declare at the pinned ref. Verify action dependency lockfiles with gh-actions-lock when present. |
+| `gha-lint` | Run a GitHub Actions lint suite ([arbitre](https://github.com/jdx/arbitre), ghalint, pinact, zizmor) over workflows and composite actions (`action.yml` anywhere in the repo, though ghalint and pinact read only those up to three directories deep). Fixers run before checkers. Check calls to remote actions and reusable workflows against what they declare at the pinned ref. Verify action dependency lockfiles with gh-actions-lock when present. |
 | `docker-lint` | Lint Dockerfiles with hadolint. Pass file paths as arguments, or omit to default to `Dockerfile`. |
 | `licenses` | Check dependency licenses for `go`, `python`, or `node` against a shared allowlist of permissive licenses and MPL-2.0. Additional arguments allow exact license names for the caller. |
 | `shell-lint` | Lint shell scripts with shfmt (formatter, runs first) and shellcheck. Detects files via `shfmt -f` (covers extensionless shebang scripts) intersected with `git ls-files`, so vendored scripts under `.venv`, `node_modules`, etc. are skipped automatically. |
@@ -56,7 +56,7 @@ For Go, the dependencies of Linux, macOS and Windows builds are each checked, wh
 
 The caller provides `go-licenses` and Go for `go`, `uv` and the project's `pip-licenses` dependency for `python`, or `aube` and Node.js for `node`. The task uses the caller's versions and installed environment.
 
-Add repository-specific license names as positional arguments. Names and SPDX expressions must match exactly:
+Add repository-specific license names as positional arguments. Names and SPDX expressions must match exactly, except that for Python `pip-licenses` ignores case and accepts a package with several license classifiers when one of them is approved:
 
 ```bash
 mise run licenses python "3-Clause BSD License"

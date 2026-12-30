@@ -2,6 +2,9 @@
 #MISE description="Disable hooks configured by enable-git-hooks"
 set -e
 
+# Outside a repository every section would look like a missing one.
+git rev-parse --git-dir >/dev/null
+
 # `git config --remove-section` fails on a missing section, so remove only the
 # sections that are present. This keeps the task safe to run in any state.
 # Only this repository's own config counts: a hook set for every repository is

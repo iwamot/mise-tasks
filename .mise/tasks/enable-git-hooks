@@ -2,6 +2,9 @@
 #MISE description="Enable pre-commit (./validate.sh) and commit-msg (DCO + Conventional Commits) hooks (requires Git 2.54+)"
 set -e
 
+# Outside a repository the check below would fail for that reason instead.
+git rev-parse --git-dir >/dev/null
+
 # Older Git takes the settings below as any other config and runs no hook, so
 # ask it to list one before writing anything.
 if ! git -c hook.probe.event=pre-commit -c hook.probe.command=true hook list pre-commit >/dev/null 2>&1; then
