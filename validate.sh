@@ -20,5 +20,17 @@ bash tests/gha-lint-e2e.sh
 # Exercise license decisions with real installed local dependencies.
 bash tests/licenses-e2e.sh
 
+# Check the programs that the tables task runs, and exercise it in each language.
+gofmt -l -w checks
+go vet checks/tables-go/*.go
+go test checks/tables-go/*.go
+ruff check --fix checks
+ruff format checks
+uv run --script checks/tables-python/run_tests.py
+bash tests/tables-e2e.sh
+# They are held to it themselves.
+mise run tables go
+mise run tables python
+
 # Check for uncommitted changes
 git diff --exit-code
