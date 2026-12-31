@@ -1,6 +1,11 @@
 #!/bin/bash
 set -e
 
+# A hook run in a worktree gets variables that point git at that worktree. The
+# tests make repositories of their own, which git would then not look at.
+mapfile -t git_variables < <(git rev-parse --local-env-vars)
+unset "${git_variables[@]}"
+
 # mise
 eval "$(mise activate bash)"
 mise fmt

@@ -1,7 +1,7 @@
 """Check how the pure functions, those in *_logic.py, are tested: by tables.
 
 Each has a table of inputs and expected results, in the unit tests, which are
-the files with `_logic` in their name. A test only calls the function and
+the files named after its module. A test only calls the function and
 compares. End-to-end tests have `e2e` in the names of their files, and there
 are no others. It looks at the files that git tracks below the current
 directory.
