@@ -25,5 +25,5 @@ node = "26.15.1"
 "gh" = "2.108.0"
 "go:github.com/google/go-licenses/v2" = "v2.0.1"
 "github:github/gh-actions-lock" = { version = "v0.5.1", bin = "gh-actions-lock" }
-"github:iwamot/gitignore-prune" = "v1.0.9"
+"github:iwamot/gitignore-prune" = "v1.0.10"
 "github:jdx/arbitre" = "v3.2.0"
