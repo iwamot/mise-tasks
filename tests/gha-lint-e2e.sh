@@ -135,7 +135,7 @@ jobs:
     steps:
       - run: echo ok
 WORKFLOW
-run_task_expecting_failure "a workflow zizmor cannot read" 'does not match expected validation schema'
+run_task_expecting_failure "a workflow zizmor cannot read" 'failed to load file://./.github/workflows/image.yml as workflow'
 rm "$repo/.github/workflows/image.yml"
 
 # An onboarded workflow with matching pins passes online verification.
